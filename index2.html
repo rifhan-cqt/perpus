@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIBRARY OF YAHYA</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--text:#222;--muted:#6b6b6b;--accent:#2f6f5e;--line:#e3dfd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17191a;--card:#212425;--text:#eee;--muted:#a0a5a5;--accent:#6cc4ab;--line:#33383a}}
+:root[data-theme="dark"]{--bg:#17191a;--card:#212425;--text:#eee;--muted:#a0a5a5;--accent:#6cc4ab;--line:#33383a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:12px 12px 6px;max-width:1000px;margin:auto}
+h1{margin:0;font-size:1.2rem}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.8rem}
+.sub a{color:var(--accent)}
+.bar{display:flex;gap:8px;margin-top:10px}
+input,select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;min-width:0}
+input{flex:1}
+select{max-width:38%}
+main{max-width:1000px;margin:auto;padding:6px 12px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.cover{aspect-ratio:3/4;border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;text-decoration:none}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--line)}
+h3{margin:0;font-size:.75rem;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.5em}
+.actions{display:flex;gap:5px}
+.actions a{text-align:center;padding:6px 0;border-radius:8px;text-decoration:none;font-size:.78rem;border:1px solid var(--accent);color:var(--accent)}
+.actions a.p{flex:1;background:var(--accent);color:var(--bg)}
+.actions a.d{width:32px}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tabs button{flex:1;padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.8rem}
+.tabs button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.cw{position:relative}
+.star{position:absolute;top:4px;right:4px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1rem;line-height:28px;padding:0}
+.star.on{color:#ffc83d}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.more{grid-column:1/-1;padding:11px;border-radius:10px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 LIBRARY OF YAHYA</h1>
+  <p class="sub"><span id="count"></span> · <a href="https://drive.google.com/drive/folders/1A1r31VqFxf8TtDQmQgs4Aeye7PLmXEGQ" target="_blank" rel="noopener">Buka folder Drive</a></p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Cari judul atau penulis…">
+    <select id="cat"></select>
+  </div>
+  <div class="tabs"><button class="on" data-t="all">Semua</button><button data-t="fav">⭐ Bookmark</button><button data-t="his">🕘 Riwayat</button></div>
+</header>
+<main id="list"></main>
+<script src="buku.js"></script>
+<script>
+var BOOKS=window.BUKU||[
+ {id:"GANTI_ID_DRIVE_1",title:"Contoh Buku Pemrograman",author:"Penulis A",category:"Teknologi"},
+ {id:"GANTI_ID_DRIVE_2",title:"Contoh Novel",author:"Penulis B",category:"Sastra"}
+];
+var LIM=60,COLORS=["#2f6f5e","#8a4f7d","#b5651d","#3a5a8c","#7a6a2e","#a14a4a"];
+var q=document.getElementById("q"),cat=document.getElementById("cat"),list=document.getElementById("list");
+var tab="all",FAV={},HIS=[];
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+FAV=ld("perpus_fav",{});HIS=ld("perpus_his",[]);
+function seen(id){HIS=HIS.filter(function(h){return h!==id});HIS.unshift(id);HIS=HIS.slice(0,100);sv("perpus_his",HIS)}
+function fav(id){if(FAV[id])delete FAV[id];else FAV[id]=1;sv("perpus_fav",FAV);render()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function clean(s){return String(s).replace(/_/g," ").replace(/\s*\((z-?lib[^)]*|Z-Library)\)/ig,"").replace(/\s+/g," ").trim()}
+BOOKS.forEach(function(b){b.title=clean(b.title)});
+var cats=["Semua kategori"].concat(BOOKS.map(function(b){return b.category}).filter(function(v,i,a){return a.indexOf(v)===i}).sort());
+cat.innerHTML=cats.map(function(c){return"<option>"+esc(c)+"</option>"}).join("");
+function render(){
+  var t=q.value.trim().toLowerCase(),c=cat.value;
+  var r=BOOKS.filter(function(b){return(c===cats[0]||b.category===c)&&(b.title+" "+b.author).toLowerCase().indexOf(t)>-1&&(tab!=="fav"||FAV[b.id])&&(tab!=="his"||HIS.indexOf(b.id)>-1)});
+  if(tab==="his")r.sort(function(a,b){return HIS.indexOf(a.id)-HIS.indexOf(b.id)});
+  document.getElementById("count").textContent=r.length+" dari "+BOOKS.length+" buku";
+  list.innerHTML=r.length?r.slice(0,LIM).map(function(b,i){
+    var v="https://drive.google.com/file/d/"+b.id+"/view",d="https://drive.google.com/uc?export=download&id="+b.id,
+        im="https://drive.google.com/thumbnail?id="+b.id+"&sz=w300";
+    return '<div class="card"><div class="cw"><a class="cover" data-id="'+b.id+'" onclick="seen(this.dataset.id)" href="'+v+'" target="_blank" rel="noopener" style="background:'+COLORS[i%COLORS.length]+'">'+esc(b.title.charAt(0).toUpperCase())+
+    '<img loading="lazy" referrerpolicy="no-referrer" src="'+im+'" alt="" onerror="this.remove()"></a><button class="star'+(FAV[b.id]?' on':'')+'" data-id="'+b.id+'" onclick="fav(this.dataset.id)" aria-label="Bookmark">'+(FAV[b.id]?'★':'☆')+'</button></div>'+
+    '<h3>'+esc(b.title)+'</h3>'+
+    '<div class="actions"><a class="p" data-id="'+b.id+'" onclick="seen(this.dataset.id)" href="'+v+'" target="_blank" rel="noopener">Baca</a><a class="d" href="'+d+'" target="_blank" rel="noopener" aria-label="Unduh">⬇</a></div></div>';
+  }).join(""):'<div class="empty">'+(tab==="fav"?"Belum ada bookmark. Ketuk ☆ di cover buku.":tab==="his"?"Belum ada riwayat baca.":"Tidak ada buku yang cocok.")+'</div>';
+  if(r.length>LIM){var m=document.createElement("button");m.className="more";m.textContent="Tampilkan lebih banyak ("+(r.length-LIM)+" lagi)";m.onclick=function(){LIM+=60;render()};list.appendChild(m)}
+}
+var tb=document.querySelectorAll(".tabs button");
+tb.forEach(function(x){x.onclick=function(){tab=x.dataset.t;tb.forEach(function(y){y.classList.toggle("on",y===x)});LIM=60;render()}});
+q.oninput=function(){LIM=60;render()};cat.onchange=function(){LIM=60;render()};render();
+</script>
+</body>
+</html>
