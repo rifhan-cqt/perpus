@@ -39,16 +39,17 @@ main{max-width:960px;margin:auto;padding:8px 16px 40px;display:grid;grid-templat
   </div>
 </header>
 <main id="list"></main>
+<script src="buku.js"></script>
 <script>
 /* ====== EDIT DAFTAR BUKU DI SINI ======
    id = bagian ID dari link Drive: drive.google.com/file/d/<ID>/view
    Pastikan file dibagikan sebagai "Anyone with the link can view". */
-var BOOKS=[
+var BOOKS=window.BUKU||[
  {id:"GANTI_ID_DRIVE_1",title:"Contoh Buku Pemrograman",author:"Penulis A",category:"Teknologi"},
  {id:"GANTI_ID_DRIVE_2",title:"Contoh Novel",author:"Penulis B",category:"Sastra"},
  {id:"GANTI_ID_DRIVE_3",title:"Contoh Buku Sains",author:"Penulis C",category:"Sains"}
 ];
-var COLORS=["#2f6f5e","#8a4f7d","#b5651d","#3a5a8c","#7a6a2e","#a14a4a"];
+var LIM=60;var COLORS=["#2f6f5e","#8a4f7d","#b5651d","#3a5a8c","#7a6a2e","#a14a4a"];
 var q=document.getElementById("q"),cat=document.getElementById("cat"),list=document.getElementById("list");
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var cats=["Semua kategori"].concat(BOOKS.map(function(b){return b.category}).filter(function(v,i,a){return a.indexOf(v)===i}).sort());
@@ -59,14 +60,15 @@ function render(){
     return(c===cats[0]||b.category===c)&&(b.title+" "+b.author).toLowerCase().indexOf(t)>-1;
   });
   document.getElementById("count").textContent=r.length+" dari "+BOOKS.length+" buku";
-  list.innerHTML=r.length?r.map(function(b,i){
+  list.innerHTML=r.length?r.slice(0,LIM).map(function(b,i){
     var v="https://drive.google.com/file/d/"+b.id+"/view",d="https://drive.google.com/uc?export=download&id="+b.id;
     return '<div class="card"><div class="cover" style="background:'+COLORS[i%COLORS.length]+'">'+esc(b.title.charAt(0))+'</div>'+
     '<span class="tag">'+esc(b.category)+'</span><h3>'+esc(b.title)+'</h3><div class="meta">'+esc(b.author)+'</div>'+
     '<div class="actions"><a class="p" href="'+v+'" target="_blank" rel="noopener">Baca</a><a href="'+d+'" target="_blank" rel="noopener">Unduh</a></div></div>';
   }).join(""):'<div class="empty">Tidak ada buku yang cocok.</div>';
+  if(r.length>LIM){var m=document.createElement("button");m.textContent="Tampilkan lebih banyak ("+(r.length-LIM)+" lagi)";m.style.cssText="grid-column:1/-1;padding:12px;border-radius:10px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit";m.onclick=function(){LIM+=60;render()};list.appendChild(m)}
 }
-q.oninput=render;cat.onchange=render;render();
+q.oninput=function(){LIM=60;render()};cat.onchange=function(){LIM=60;render()};render();
 </script>
 </body>
 </html>
